@@ -1,0 +1,91 @@
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[project]
+name = "python_transforms"
+dynamic = ["version"]
+description = "A Foundry transforms project"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+# Pip dependencies required for running your project.
+# Extend the list to use different public or private Python packages.
+dependencies = [
+    "transforms",
+    "transforms-preview",
+    "transforms-expectations",
+    "transforms-verbs",
+    "foundry-transforms-lib-python",
+]
+
+# Default env: used for `hatch run preview`, `hatch run build`, etc.
+[tool.hatch.envs.default]
+type = "foundry-transforms"
+python = "3"
+
+[tool.hatch.envs.default.scripts]
+# Composite validation script — runs the same checks CI runs locally.
+validate = [
+    "echo 'To follow better development practices, we recommend configuring your CI validation scripts.'",
+    "echo 'Check the README.md file for more instructions on how to configure your checks.'",
+    # "hatch check code",
+    # "hatch check fmt",
+    # "hatch check types",
+    # "hatch test",
+]
+
+# Custom scripts required for interaction with Foundry
+preview = "maestro transforms preview {args}"
+build = [
+    "hatch build --clean -t wheel",
+    "hatch-foundry-wheel-to-conda dist/*.whl --output-dir dist/conda > build/user-package-build-result.json",
+    "maestro transforms project build --output-dir build --prefix $VIRTUAL_ENV --user-package-build-result build/user-package-build-result.json",
+]
+publish = [
+    "maestro transforms project publish --input-dir build --conda-package dist/conda/noarch/*.tar.bz2 --prefix $VIRTUAL_ENV",
+]
+
+[tool.hatch.envs.hatch-test]
+type = "foundry-transforms"
+template = "default"
+extra-dependencies = ["pytest-transforms"]
+
+[[tool.hatch.envs.hatch-test.matrix]]
+target = ["default"]
+
+[tool.hatch.envs.hatch-static-analysis]
+type = "foundry-transforms"
+template = "default"
+
+[tool.hatch.envs.hatch-check-types]
+type = "foundry-transforms"
+template = "default"
+
+[tool.hatch.envs.hatch-check-code]
+type = "foundry-transforms"
+template = "default"
+
+[tool.hatch.envs.hatch-check-fmt]
+type = "foundry-transforms"
+template = "default"
+
+[tool.hatch.envs.hatch-build]
+type = "foundry-transforms"
+template = "default"
+
+# Entry point that maestro discovers — points at the Pipeline object in
+# pipeline.py. Hatch and maestro both honor this via `importlib.metadata`.
+[project.entry-points."transforms.pipelines"]
+root = "python_transforms.pipeline:my_pipeline"
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

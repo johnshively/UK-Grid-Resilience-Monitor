@@ -1,0 +1,66 @@
+java-version: java_21
+
+env:
+  artifactsUri:
+    uri-role: foundry-artifacts-api
+  authoringUri:
+    uri-role: authoring-api
+
+required-job-token-capabilities:
+  - transforms
+
+jobs:
+  "Checkout code":
+    timeout: 10 minutes
+    order: 1
+    steps:
+      - |
+        echo "Code repository was cloned successfully"
+        if [ -z "${JEMMA_BRANCH:-}" ]; then
+          echo "The JEMMA_BRANCH variable is unset. We cannot publish without a branch, so please make sure that" \
+            "we are on a branch. If you are attempting to tag transforms repository, that is not supported and your transforms" \
+            "will always run latest commit on a given branch."
+          exit 1
+        fi
+
+  "Initialize development environment":
+    timeout: 10 minutes
+    order: 2
+    steps:
+      - |
+        source .palantir/setup.sh
+        install_hatch_foundry_env
+        hatch env create default
+
+  "Validate code":
+    timeout: 20 minutes
+    order: 3
+    steps:
+      - |
+        source .palantir/setup.sh
+        hatch run validate
+  
+  "Discover and package transforms":
+    timeout: 10 minutes
+    order: 4
+    steps:
+      - |
+        source .palantir/setup.sh
+        mkdir -p build
+        hatch run build
+
+  "Publish transforms":
+    timeout: 10 minutes
+    order: 5
+    steps:
+      - |
+        source .palantir/setup.sh
+        hatch run publish
+
+  "Commit lockfiles and shrinkwrap":
+    timeout: 10 minutes
+    order: 6
+    steps:
+      - |
+        source .palantir/setup.sh
+        commit_lockfiles_and_shrinkwrap
