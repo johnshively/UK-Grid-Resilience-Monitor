@@ -1,1 +1,9 @@
-mappings: []
+mappings:
+- alias: /johnshiv-142d1e/UK Grid Resilience Monitor/Dataset
+  modes:
+  - BUILD
+  rid: ri.foundry.main.dataset.af67a318-180d-4c52-bccd-e18e4ed98f7f
+- alias: ri.magritte..source.a3dd86ce-6238-4c10-9c26-37846632f668
+  modes:
+  - READ
+  rid: ri.magritte..source.a3dd86ce-6238-4c10-9c26-37846632f668
