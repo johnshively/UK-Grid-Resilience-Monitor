@@ -39,8 +39,8 @@ def compute(rest_api_source, ctx):
                 connection.url,
                 "FUELINST",
                 {
-                    "settlementDateFrom": day.isoformat(),
-                    "settlementDateTo": day.isoformat(),
+                    "publishDateTimeFrom": f"{day.isoformat()}T00:00:00Z",
+                    "publishDateTimeTo": f"{(day + timedelta(days=1)).isoformat()}T00:00:00Z",
                 },
             )
         )
