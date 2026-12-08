@@ -36,12 +36,14 @@ def compute(rest_api_source, ctx):
                 {
                     "measurementDateTimeFrom": f"{day.isoformat()}T00:00:00Z",
                     "measurementDateTimeTo": f"{(day + timedelta(days=1)).isoformat()}T00:00:00Z",
-                    "format": "json",
                 },
             )
         )
         time.sleep(0.5)  # don't strangle the API
 
+    for row in all_rows:
+        if row.get("frequency") is not None:
+            row["frequency"] = float(row["frequency"])
 
 
     return ctx.spark_session.createDataFrame(all_rows, schema=SCHEMA)
