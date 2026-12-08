@@ -43,21 +43,18 @@ def fetch_day(client, url, day, max_retries=3):
 @transform_df(Output("/johnshiv-142d1e/UK Grid Resilience Monitor/raw/fuelhh"))
 def compute(rest_api_source, ctx):
     connection = rest_api_source.get_https_connection()
-    base_url = connection.url.rstrip("/")
     client = connection.get_client()
+    url = connection.url.rstrip("/") + "/bmrs/api/v1/datasets/FUELHH"
 
-    url = base_url + "/bmrs/api/v1/datasets/FUELHH"
-    params = {
-        "settlementDateFrom": "2026-12-01",
-        "settlementDateTo": "2026-12-01",
-        "format": "json",
-    }
+    today = date.today()
+    all_rows = []
+    for offset in range(DAYS_BACK, 0, -1):        # 7 days ago up to yesterday
+        day = today - timedelta(days=offset)
+        all_rows.extend(fetch_day(client, url, day))
+        time.sleep(0.5)                           # be polite to the API
 
-    response = client.get(url, params=params, headers={"accept": "application/json"})
-    response.raise_for_status()
+    for row in all_rows:
+        if row.get("generation") is not None:
+            row["generation"] = float(row["generation"])
 
-    rows = response.json().get("data", [])
-    for row in rows:
-        row["generation"] = float(row["generation"]) if row.get("generation") is not None else None
-
-    return ctx.spark_session.createDataFrame(rows, schema=SCHEMA)
+    return ctx.spark_session.createDataFrame(all_rows, schema=SCHEMA)
