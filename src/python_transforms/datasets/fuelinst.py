@@ -12,12 +12,12 @@ DAYS_BACK = 7
 
 SCHEMA = T.StructType(
     [
-        T.StructField("publishTime", T.StringType()),
-        T.StructField("startTime", T.StringType()),
-        T.StructField("settlementDate", T.StringType()),
+        T.StructField("publishDateTimeFrom", T.StringType()),
+        T.StructField("publishDateTimeTo", T.StringType()),
+        T.StructField("settlementDateFrom", T.StringType()),
+        T.StructField("settlementDateTo", T.StringType()),
         T.StructField("settlementPeriod", T.IntegerType()),
         T.StructField("fuelType", T.StringType()),
-        T.StructField("generation", T.DoubleType()),
     ]
 )
 
