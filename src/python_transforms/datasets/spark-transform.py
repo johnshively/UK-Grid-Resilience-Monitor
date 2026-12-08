@@ -51,7 +51,7 @@ def compute(rest_api_source, ctx):
     for offset in range(DAYS_BACK, 0, -1):        # 7 days ago up to yesterday
         day = today - timedelta(days=offset)
         all_rows.extend(fetch_day(client, url, day))
-        time.sleep(0.5)                           # be polite to the API
+        time.sleep(0.5)                           # don't strangle the API
 
     for row in all_rows:
         if row.get("generation") is not None:
