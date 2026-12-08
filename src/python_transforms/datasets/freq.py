@@ -12,12 +12,11 @@ DAYS_BACK = 7
 
 SCHEMA = T.StructType(
     [
-        T.StructField("measurementDateTimeFrom", T.StringType()),
-        T.StructField("measurementDateTimeTo", T.StringType()),
-        T.StructField("format", T.StringType()),
+        T.StructField("measurementTime", T.StringType()),
+        T.StructField("frequency", T.DoubleType()),
     ]
 )
-
+measurementDateTimeFrom=2026-12-07T00:00:00Z&measurementDateTimeTo
 
 @external_systems(rest_api_source=Source("ri.magritte..source.a3dd86ce-6238-4c10-9c26-37846632f668"))
 @transform_df(Output("/johnshiv-142d1e/UK Grid Resilience Monitor/raw/freq"))
@@ -44,8 +43,6 @@ def compute(rest_api_source, ctx):
         )
         time.sleep(0.5)  # don't strangle the API
 
-    for row in all_rows:
-        if row.get("generation") is not None:
-            row["generation"] = float(row["generation"])
+
 
     return ctx.spark_session.createDataFrame(all_rows, schema=SCHEMA)
