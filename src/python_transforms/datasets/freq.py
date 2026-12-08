@@ -19,8 +19,6 @@ SCHEMA = T.StructType(
 )
 
 
-
-
 @external_systems(rest_api_source=Source("ri.magritte..source.a3dd86ce-6238-4c10-9c26-37846632f668"))
 @transform_df(Output("/johnshiv-142d1e/UK Grid Resilience Monitor/raw/freq"))
 def compute(rest_api_source, ctx):
@@ -30,7 +28,7 @@ def compute(rest_api_source, ctx):
 
     today = date.today()
     all_rows = []
-    for offset in range(DAYS_BACK, 0, -1):        # 7 days ago up to yesterday
+    for offset in range(DAYS_BACK, 0, -1):  # 7 days ago up to yesterday
         day = today - timedelta(days=offset)
         all_rows.extend(
             fetch(
@@ -40,11 +38,11 @@ def compute(rest_api_source, ctx):
                 {
                     "measurementDateTimeFrom": f"{day.isoformat()}T00:00:00Z",
                     "measurementDateTimeTo": f"{(day + timedelta(days=1)).isoformat()}T00:00:00Z",
-
-                },        
+                    "format": "json",
+                },
             )
         )
-        time.sleep(0.5)                           # don't strangle the API
+        time.sleep(0.5)  # don't strangle the API
 
     for row in all_rows:
         if row.get("generation") is not None:
