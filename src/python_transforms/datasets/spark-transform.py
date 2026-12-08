@@ -9,7 +9,6 @@ from transforms.external.systems import external_systems, Source
 )
 def compute(rest_api_source, ctx):
     url = rest_api_source.get_https_connection().url + "/secretPlants"
-    auth_token = rest_api_source.get_secret("additionalSecretSecret")
     # client is a pre-configured Session object from Python `requests` library.
     client = rest_api_source.get_https_connection().get_client()
 
