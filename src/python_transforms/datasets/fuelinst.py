@@ -37,10 +37,10 @@ def compute(rest_api_source, ctx):
             fetch(
                 client,
                 connection.url,
-                "FREQ",
+                "FUELINST",
                 {
-                    "measurementDateTimeFrom": f"{day.isoformat()}T00:00:00Z",
-                    "measurementDateTimeTo": f"{(day + timedelta(days=1)).isoformat()}T00:00:00Z",
+                    "settlementDateFrom": day.isoformat(),
+                    "settlementDateTo": day.isoformat(),
                 },
             )
         )
