@@ -1,4 +1,8 @@
 mappings:
+- alias: /johnshiv-142d1e/UK Grid Resilience Monitor/raw/freq
+  modes:
+  - BUILD
+  rid: ri.foundry.main.dataset.6f82a425-e61b-47bc-8fa3-9c746851a30e
 - alias: /johnshiv-142d1e/UK Grid Resilience Monitor/raw/fuelhh
   modes:
   - BUILD
