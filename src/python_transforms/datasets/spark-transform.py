@@ -18,7 +18,7 @@ SCHEMA = T.StructType([
     rest_api_source=Source("ri.magritte..source.a3dd86ce-6238-4c10-9c26-37846632f668")
 )
 @transform_df(
-    Output("/johnshiv-142d1e/UK Grid Resilience Monitor/Dataset")
+    Output("/johnshiv-142d1e/UK Grid Resilience Monitor/raw/fuelhh")
 )
 def compute(rest_api_source, ctx):
     connection = rest_api_source.get_https_connection()
