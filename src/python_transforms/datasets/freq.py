@@ -16,7 +16,6 @@ SCHEMA = T.StructType(
         T.StructField("frequency", T.DoubleType()),
     ]
 )
-measurementDateTimeFrom=2026-12-07T00:00:00Z&measurementDateTimeTo
 
 @external_systems(rest_api_source=Source("ri.magritte..source.a3dd86ce-6238-4c10-9c26-37846632f668"))
 @transform_df(Output("/johnshiv-142d1e/UK Grid Resilience Monitor/raw/freq"))
