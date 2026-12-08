@@ -21,7 +21,7 @@ dependencies = [
     "transforms-preview",
     "transforms-expectations",
     "transforms-verbs",
-    "foundry-transforms-lib-python",
+    "foundry-transforms-lib-python", "transforms-external-systems",
 ]
 
 # Default env: used for `hatch run preview`, `hatch run build`, etc.
