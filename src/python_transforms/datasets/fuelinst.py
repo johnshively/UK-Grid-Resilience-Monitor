@@ -27,7 +27,7 @@ SCHEMA = T.StructType(
 def compute(rest_api_source, ctx):
     connection = rest_api_source.get_https_connection()
     client = connection.get_client()
-    url = connection.url.rstrip("/") + "/bmrs/api/v1/datasets/FREQ"
+    url = connection.url.rstrip("/") + "/bmrs/api/v1/datasets/FUELINST"
 
     today = date.today()
     all_rows = []
