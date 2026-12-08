@@ -46,8 +46,5 @@ def compute(rest_api_source, ctx):
         )
         time.sleep(0.5)  # don't strangle the API
 
-    for row in all_rows:
-        if row.get("generation") is not None:
-            row["generation"] = float(row["generation"])
 
     return ctx.spark_session.createDataFrame(all_rows, schema=SCHEMA)
