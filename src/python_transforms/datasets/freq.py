@@ -38,9 +38,8 @@ def compute(rest_api_source, ctx):
                 connection.url,
                 "FREQ",
                 {
-                    "measurementDateTimeFrom": day.isoformat(),
-                    "measurementDateTimeTo": day.isoformat(),
-                    "format": csv,
+                    "measurementDateTimeFrom": f"{day.isoformat()}T00:00:00Z",
+                    "measurementDateTimeTo": f"{(day + timedelta(days=1)).isoformat()}T00:00:00Z",
 
                 },        
             )
