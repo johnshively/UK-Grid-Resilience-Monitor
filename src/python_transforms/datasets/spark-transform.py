@@ -5,7 +5,7 @@ from transforms.external.systems import external_systems, Source
     rest_api_source=Source("ri.magritte..source.a3dd86ce-6238-4c10-9c26-37846632f668")
 )
 @transform_df(
-    Output("/johnshiv-142d1e/UK Grid Resilience Monitor")
+    Output("/johnshiv-142d1e/UK Grid Resilience Monitor/Dataset")
 )
 def compute(rest_api_source, ctx):
     url = rest_api_source.get_https_connection().url + "/secretPlants"
