@@ -7,6 +7,10 @@ mappings:
   modes:
   - BUILD
   rid: ri.foundry.main.dataset.af67a318-180d-4c52-bccd-e18e4ed98f7f
+- alias: /johnshiv-142d1e/UK Grid Resilience Monitor/raw/fuelinst
+  modes:
+  - BUILD
+  rid: ri.foundry.main.dataset.ddd7695f-4e7a-48af-a282-1df0801e9f44
 - alias: ri.magritte..source.a3dd86ce-6238-4c10-9c26-37846632f668
   modes:
   - READ
