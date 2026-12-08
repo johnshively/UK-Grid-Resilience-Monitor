@@ -13,7 +13,7 @@ def compute(rest_api_source, ctx):
     client = rest_api_source.get_https_connection().get_client()
 
     headers = {
-    "Authorization" : auth_token
+    
     }
     response = client.get(url, headers=headers)
     response.raise_for_status()
