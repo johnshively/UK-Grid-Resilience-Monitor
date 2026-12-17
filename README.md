@@ -1,101 +1,61 @@
-# Foundry Transforms (hatch)
+# UK Grid Resilience Monitor
 
-A Python repository for building and publishing **Foundry transforms** using the
-`hatch-foundry` plugin.
+A Palantir Foundry project that brings together public data on Britain's electricity system: what is generating, how stable the grid frequency is and, next, which units are reported as unavailable.
 
-## Set up your environment
+The data comes from Elexon's Balancing Mechanism Reporting Service (BMRS). It is pulled from an external API by a Python transforms repository and stored as raw Foundry datasets.
 
-We recommend developing in a VS Code workspace or with the Palantir extension for VS Code. Both set up the environment for you automatically, so you can skip the setup commands below, and they provide useful features for building Python transforms in Foundry.
+## Status
 
-Otherwise, to use Hatch from your own terminal, run this once per shell session to fetch the
-`hatch-foundry` plugin and activate a local virtual environment:
+| Component | State |
+| --- | --- |
+| Raw ingestion: `FUELHH`, `FUELINST`, `FREQ` | Built |
+| Raw ingestion: `REMIT` outage notices | Planned |
 
-On macOS or Linux:
+## Data sources
 
-```bash
-source ./local-dev-setup.sh
+| Dataset | What it contains | Why it matters here |
+| --- | --- | --- |
+| `FUELHH` | Generation by fuel type, per half-hour settlement period | Shows how the generation mix changes over time |
+| `FUELINST` | Near-real-time generation by fuel type, at five-minute resolution | Shows short-term swings that half-hourly data smooths out |
+| `FREQ` | System frequency in Hz | Shows how well supply and demand are balanced; the nominal value is 50 Hz |
+| `REMIT` (planned) | Market notices of planned and unplanned unavailability | Helps link changes in generation or frequency to specific outages |
+
+## How it works
+
+```text
+Elexon BMRS API
+      |
+      v
+Python transforms (external API calls from Foundry)
+      |
+      v
+Raw datasets: FUELHH, FUELINST, FREQ   (REMIT planned)
 ```
 
-On Windows, run the setup script in PowerShell:
+## Running it
 
-```powershell
-. .\local-dev-setup.ps1
-```
+You need access to the Foundry project and permission to build its datasets. The transforms call an external API, so the repository also needs an approved egress route to Elexon.
 
-## Commands
+1. Open the Python transforms repository in Foundry.
+2. Check that its external access configuration allows calls to the Elexon API.
+3. Build the raw datasets.
+4. Open each dataset and check that the latest timestamps and row counts look right.
 
-Run these commands from the repository root:
+## Limitations
 
-| Command | What it does |
-|---|---|
-| `hatch run preview <file> [<transform>]` | Preview a transform against live Foundry data. See [Preview a transform](#preview-a-transform) |
-| `hatch test` | Run the tests in `tests/`. Use `hatch -v test` to see test output as it runs |
-| `hatch check fmt` | Verify the formatting in the project (run with `--fix` before committing to reformat the code) |
-| `hatch check code` | Run static analysis on the project (run with `--fix` before committing to apply the safe fixes) |
-| `hatch check types` | Check the project for type errors |
-| `hatch run validate` | Run the `validate` script defined in your `pyproject.toml` file, such as tests and static analysis. CI runs this script on every commit before building and publishing your transforms |
+- **Great Britain only.** BMRS does not cover Northern Ireland, which is part of the all-island Irish electricity market, despite "UK" in the project name.
+- **Different time resolutions.** The datasets must be aligned to a common interval before they are joined or compared.
+- **Correlation is not cause.** An outage notice that coincides with a frequency dip does not show that the outage caused it.
+- **Not for operational use.** This is a personal project, not a source for grid operation or trading decisions.
 
-## Write transforms
+## Next step
 
-Your transforms code goes under `src/python_transforms/datasets/`:
+Ingest REMIT outage notices alongside the existing datasets. Notices can be revised, so the pipeline will need to distinguish the latest version from earlier ones.
 
-- Edit `src/python_transforms/datasets/examples.py` or create a new Python file to define new transforms.
-- New files added under `src/python_transforms/datasets/` are discovered automatically by the pipeline in `src/python_transforms/pipeline.py`.
+## Data attribution
 
-The pipeline is registered through the `transforms.pipelines` entry point in `pyproject.toml` (`python_transforms.pipeline:my_pipeline`). Update it if you rename the package.
+Contains BMRS data © Elexon Limited copyright and database right. Use of the data is subject to Elexon's BMRS data licence terms.
 
-## Add dependencies
+## Author
 
-Add pip packages to `[project] dependencies` in `pyproject.toml`, or use the **Libraries** side panel.
-
-Add test-only packages to `extra-dependencies` under `[tool.hatch.envs.hatch-test]`, and packages only available from conda to `conda-dependencies` under `[tool.hatch.envs.default]`.
-
-## Preview a transform
-
-Preview runs a transform against live Foundry data and shows the result, without publishing your changes. In VS Code, select **Preview** above the transform function, or run it from a terminal.
-
-Pass the file and the name of the transform function. For example, to preview `compute` in the template's example file:
-
-```bash
-hatch run preview src/python_transforms/datasets/examples.py compute
-```
-
-- Omit the transform name to list the transforms in the file.
-- Append `--json` to output the result as JSON.
-
-## Test and validate
-
-Put tests in `tests/`. The test environment includes `pytest-transforms`.
-
-CI runs only the commands in the `validate` script in `pyproject.toml`. The template has `hatch test` and the `hatch check` commands commented out, so CI runs no tests or checks until you uncomment them. You can also add your own commands to the script. It runs before your transforms are built and published.
-
-### Configuring type checking
-
-`hatch check types` and VS Code use different type checkers, and you can configure both in `pyproject.toml`:
-
-- `hatch check types` runs **Pyrefly**. By default it uses the relaxed `legacy` preset, which only checks functions that have type annotations. To change it, add a `[tool.pyrefly]` section, for example:
-
-  ```toml
-  [tool.pyrefly]
-  project-includes = ["src", "tests"]
-  search-path = ["src"]
-  preset = "default"
-  ```
-
-  Once this section exists, Hatch no longer generates the Pyrefly config for you, so keep `project-includes` and `search-path`.
-
-- VS Code runs **basedpyright**, which by default only shows a few type errors. To change it, add a `[tool.basedpyright]` section with a `typeCheckingMode`, for example `"standard"` or `"strict"`.
-
-  To make VS Code show roughly the same errors as `hatch check types` with Pyrefly's default `legacy` preset, add:
-
-  ```toml
-  [tool.basedpyright]
-  typeCheckingMode = "basic"
-  analyzeUnannotatedFunctions = false
-  ```
-
-## After you commit
-
-CI validates, builds and publishes your transforms. Publishing does not build your datasets: once **Publish transforms** succeeds, build the output dataset to run your code.
-
-CI then commits any updated lockfiles and `transforms-shrinkwrap.yml` in an `Update lockfiles and transforms shrinkwrap [skip ci]` commit. Pull it before you continue working locally.
+John Shively ([GitHub](https://github.com/johnshively))
